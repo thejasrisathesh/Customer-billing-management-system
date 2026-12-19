@@ -1,0 +1,28 @@
+{% extends 'billing/base.html' %}
+{% block title %}Customer Report – BillMaster{% endblock %}
+{% block page_title %}Customer-wise Report{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between">
+    <h6 class="mb-0 fw-bold"><i class="bi bi-people me-2 text-warning"></i>Customer-wise Revenue</h6>
+    <a href="{% url 'reports_home' %}" class="btn btn-sm btn-outline-secondary">← Back</a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead><tr><th>Customer</th><th>Phone</th><th>Total Bills</th><th>Total Revenue (₹)</th></tr></thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td><a href="{% url 'customer_detail' c.pk %}" class="text-decoration-none fw-semibold">{{ c.customer_name }}</a></td>
+          <td>{{ c.phone }}</td>
+          <td><span class="badge bg-secondary">{{ c.total_bills|default:0 }}</span></td>
+          <td class="fw-semibold text-success">₹{{ c.total_revenue|default:0|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-4">No data available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

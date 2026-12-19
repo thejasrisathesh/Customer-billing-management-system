@@ -1,0 +1,64 @@
+{% extends 'billing/base.html' %}
+{% block title %}Reports – BillMaster{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block content %}
+<div class="row g-3">
+  {% for report in reports %}
+  {% endfor %}
+  <div class="col-md-4">
+    <a href="{% url 'report_daily' %}" class="text-decoration-none">
+      <div class="card shadow-sm h-100 border-0 report-card">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-calendar-day fs-1 text-primary mb-3"></i>
+          <h6 class="fw-bold">Daily Sales Report</h6>
+          <p class="text-muted small mb-0">Revenue breakdown for the last 30 days</p>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'report_monthly' %}" class="text-decoration-none">
+      <div class="card shadow-sm h-100 border-0">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-calendar-month fs-1 text-success mb-3"></i>
+          <h6 class="fw-bold">Monthly Sales Report</h6>
+          <p class="text-muted small mb-0">Monthly revenue trend (last 12 months)</p>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'report_customer' %}" class="text-decoration-none">
+      <div class="card shadow-sm h-100 border-0">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-people fs-1 text-warning mb-3"></i>
+          <h6 class="fw-bold">Customer-wise Report</h6>
+          <p class="text-muted small mb-0">Revenue and bills per customer</p>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'report_product' %}" class="text-decoration-none">
+      <div class="card shadow-sm h-100 border-0">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-box-seam fs-1 text-info mb-3"></i>
+          <h6 class="fw-bold">Product-wise Report</h6>
+          <p class="text-muted small mb-0">Sales quantity and revenue by product</p>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'report_revenue' %}" class="text-decoration-none">
+      <div class="card shadow-sm h-100 border-0">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-currency-rupee fs-1 text-danger mb-3"></i>
+          <h6 class="fw-bold">Total Revenue Report</h6>
+          <p class="text-muted small mb-0">Overall revenue summary and payment breakdown</p>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}

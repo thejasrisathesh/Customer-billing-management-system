@@ -1,0 +1,138 @@
+{% extends 'billing/base.html' %}
+{% block title %}Create Bill – BillMaster{% endblock %}
+{% block page_title %}Create New Bill{% endblock %}
+{% block content %}
+<form method="post" id="billForm">
+  {% csrf_token %}
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <!-- Customer Selection -->
+      <div class="card shadow-sm mb-3">
+        <div class="card-header bg-white"><h6 class="mb-0 fw-bold"><i class="bi bi-person me-2 text-primary"></i>Select Customer</h6></div>
+        <div class="card-body">
+          <label class="form-label fw-semibold">Customer <span class="text-danger">*</span></label>
+          {{ form.customer }}
+          {% if form.customer.errors %}<div class="text-danger small">{{ form.customer.errors }}</div>{% endif %}
+        </div>
+      </div>
+      <!-- Bill Items -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h6 class="mb-0 fw-bold"><i class="bi bi-cart me-2 text-success"></i>Bill Items</h6>
+          <button type="button" class="btn btn-sm btn-success" id="addItem"><i class="bi bi-plus me-1"></i>Add Item</button>
+        </div>
+        <div class="card-body">
+          {{ formset.management_form }}
+          <div id="formset-container">
+            {% for item_form in formset %}
+            <div class="row g-2 mb-2 align-items-end item-row">
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold">Product</label>
+                {{ item_form.product }}
+                {% if item_form.product.errors %}<div class="text-danger small">{{ item_form.product.errors }}</div>{% endif %}
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold">Qty</label>
+                {{ item_form.quantity }}
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Unit Price (₹)</label>
+                {{ item_form.price }}
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold">Total</label>
+                <input type="text" class="form-control line-total bg-light" readonly value="0.00">
+              </div>
+              {% if item_form.DELETE %}
+              <div class="col-12 text-end">{{ item_form.DELETE }} <label class="text-danger small">Delete</label></div>
+              {% endif %}
+              {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-end align-items-center gap-3">
+          <span class="fw-bold text-muted">Grand Total:</span>
+          <span class="fw-bold fs-4 text-primary" id="grandTotal">₹0.00</span>
+        </div>
+      </div>
+    </div>
+    <!-- Submit -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm sticky-top" style="top:80px">
+        <div class="card-body">
+          <h6 class="fw-bold mb-3">Summary</h6>
+          <div class="d-flex justify-content-between mb-1"><span class="text-muted">Items:</span><span id="itemCount">0</span></div>
+          <hr>
+          <div class="d-flex justify-content-between fw-bold"><span>Grand Total:</span><span class="text-primary" id="summaryTotal">₹0.00</span></div>
+          <button type="submit" class="btn btn-primary w-100 mt-3"><i class="bi bi-receipt me-2"></i>Create Bill</button>
+          <a href="{% url 'bill_list' %}" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block extra_js %}
+<script>
+const PRODUCTS = {{ products_json|safe }};
+let totalForms = parseInt(document.getElementById('id_items-TOTAL_FORMS').value);
+
+function recalcAll() {
+  let grand = 0, count = 0;
+  document.querySelectorAll('.item-row').forEach(row => {
+    const deleteCheckbox = row.querySelector('input[type=checkbox]');
+    if (deleteCheckbox && deleteCheckbox.checked) return;
+    const qty = parseFloat(row.querySelector('.qty-input')?.value) || 0;
+    const price = parseFloat(row.querySelector('.price-input')?.value) || 0;
+    const lineTotal = qty * price;
+    const lt = row.querySelector('.line-total');
+    if (lt) lt.value = lineTotal.toFixed(2);
+    if (qty > 0 && price > 0) { grand += lineTotal; count++; }
+  });
+  document.getElementById('grandTotal').textContent = '₹' + grand.toFixed(2);
+  document.getElementById('summaryTotal').textContent = '₹' + grand.toFixed(2);
+  document.getElementById('itemCount').textContent = count;
+}
+
+function bindRow(row) {
+  const sel = row.querySelector('.product-select');
+  const priceInput = row.querySelector('.price-input');
+  const qtyInput = row.querySelector('.qty-input');
+
+  if (sel) sel.addEventListener('change', function() {
+    const pid = this.value;
+    if (pid && PRODUCTS[pid]) {
+      priceInput.value = PRODUCTS[pid].price;
+      priceInput.setAttribute('title', 'Stock: ' + PRODUCTS[pid].stock);
+    } else {
+      priceInput.value = '';
+    }
+    recalcAll();
+  });
+  if (qtyInput) qtyInput.addEventListener('input', recalcAll);
+  if (priceInput) priceInput.addEventListener('input', recalcAll);
+}
+
+document.querySelectorAll('.item-row').forEach(bindRow);
+
+document.getElementById('addItem').addEventListener('click', function() {
+  const container = document.getElementById('formset-container');
+  const firstRow = container.querySelector('.item-row');
+  if (!firstRow) return;
+  const newRow = firstRow.cloneNode(true);
+  newRow.querySelectorAll('input,select').forEach(el => {
+    el.name = el.name.replace(/-\d+-/, `-${totalForms}-`);
+    el.id = el.id.replace(/-\d+-/, `-${totalForms}-`);
+    if (el.type !== 'hidden') el.value = '';
+    if (el.classList.contains('line-total')) el.value = '0.00';
+  });
+  container.appendChild(newRow);
+  totalForms++;
+  document.getElementById('id_items-TOTAL_FORMS').value = totalForms;
+  bindRow(newRow);
+});
+
+recalcAll();
+</script>
+{% endblock %}
